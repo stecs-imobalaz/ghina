@@ -1,0 +1,2198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ghina backend: technical documentation</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 16mm 16mm 18mm 16mm;
+        @bottom-left {
+          content: 'Ghina backend · Technical documentation';
+          font:
+            8pt -apple-system,
+            'Helvetica Neue',
+            Arial,
+            sans-serif;
+          color: #8a94a0;
+        }
+        @bottom-right {
+          content: counter(page);
+          font:
+            8pt -apple-system,
+            'Helvetica Neue',
+            Arial,
+            sans-serif;
+          color: #8a94a0;
+        }
+      }
+      @page :first {
+        @bottom-left {
+          content: none;
+        }
+        @bottom-right {
+          content: none;
+        }
+      }
+
+      :root {
+        --ink: #17202a;
+        --muted: #5b6674;
+        --line: #dfe4ea;
+        --soft: #f3f8fb;
+        --accent: #1f9bd7;
+        --accent-ink: #0d5f87;
+        --amber-bg: #fff6e5;
+        --amber: #9a6200;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 9.5pt;
+        line-height: 1.45;
+        color: var(--ink);
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.2;
+        margin: 0;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 17pt;
+        margin: 0 0 4mm;
+        padding-top: 2mm;
+        break-after: avoid;
+      }
+      h2 .num {
+        color: var(--accent);
+        margin-right: 3mm;
+      }
+      h3 {
+        font-size: 11pt;
+        margin: 5mm 0 2mm;
+        break-after: avoid;
+      }
+      p {
+        margin: 0 0 3mm;
+      }
+      .lead {
+        font-size: 11pt;
+        color: var(--muted);
+        margin-bottom: 5mm;
+      }
+      section {
+        break-before: page;
+      }
+      section.flow {
+        break-before: auto;
+        margin-top: 10mm;
+      }
+      ul,
+      ol {
+        margin: 0 0 3mm;
+        padding-left: 5mm;
+      }
+      li {
+        margin-bottom: 1mm;
+      }
+      code,
+      pre,
+      .mono {
+        font-family: 'SF Mono', Menlo, Consolas, monospace;
+        font-size: 8.6pt;
+      }
+      code {
+        background: var(--soft);
+        padding: 0.2mm 1mm;
+        border-radius: 1mm;
+      }
+      pre {
+        background: #0f1a24;
+        color: #e6edf3;
+        padding: 3.5mm 4mm;
+        border-radius: 2mm;
+        margin: 0 0 4mm;
+        white-space: pre-wrap;
+        break-inside: avoid;
+        line-height: 1.45;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+      }
+      pre .c {
+        color: #8b9bab;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 0 4mm;
+        font-size: 9pt;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      th {
+        text-align: left;
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 8pt;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 1.2pt solid var(--ink);
+        padding: 1.6mm 2mm;
+      }
+      td {
+        border-bottom: 0.5pt solid var(--line);
+        padding: 1.2mm 2mm;
+        vertical-align: top;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      tr.total td {
+        border-top: 1.2pt solid var(--ink);
+        font-weight: 650;
+        border-bottom: none;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 7.5pt;
+        font-weight: 600;
+        padding: 0.3mm 1.6mm;
+        border-radius: 3mm;
+        white-space: nowrap;
+      }
+      .ok {
+        background: #e3f5ec;
+        color: #1d6b45;
+      }
+      .pending {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .method {
+        font-family: 'SF Mono', Menlo, monospace;
+        font-weight: 700;
+        font-size: 8pt;
+      }
+      .note {
+        background: var(--soft);
+        border-left: 2pt solid var(--accent);
+        padding: 3mm 4mm;
+        margin: 0 0 4mm;
+        break-inside: avoid;
+      }
+      .warn {
+        background: var(--amber-bg);
+        border-left-color: #e0a100;
+      }
+      .note p:last-child {
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 8.5pt;
+      }
+
+      /* Cover */
+      .cover {
+        height: 250mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .cover .brand {
+        font-size: 10pt;
+        font-weight: 600;
+        color: var(--accent-ink);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .cover h1 {
+        font-size: 34pt;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 6mm 0 4mm;
+      }
+      .cover .sub {
+        font-size: 13pt;
+        color: var(--muted);
+        max-width: 150mm;
+      }
+      .cover dl {
+        display: grid;
+        grid-template-columns: 38mm 1fr;
+        gap: 2mm 4mm;
+        font-size: 9.5pt;
+        margin: 0;
+      }
+      .cover dt {
+        color: var(--muted);
+      }
+      .cover dd {
+        margin: 0;
+      }
+      .bar {
+        height: 3mm;
+        width: 40mm;
+        background: var(--accent);
+        border-radius: 2mm;
+      }
+
+      /* Contents */
+      .toc {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .toc li {
+        display: flex;
+        gap: 4mm;
+        padding: 2.2mm 0;
+        border-bottom: 0.5pt solid var(--line);
+        margin: 0;
+      }
+      .toc .n {
+        color: var(--accent);
+        font-weight: 650;
+        width: 8mm;
+      }
+      .toc .d {
+        color: var(--muted);
+        margin-left: auto;
+        font-size: 9pt;
+      }
+
+      /* Diagrams */
+      .layers {
+        display: grid;
+        gap: 2mm;
+        margin: 2mm 0 5mm;
+        break-inside: avoid;
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: 42mm 1fr;
+        gap: 4mm;
+        align-items: center;
+        border: 0.8pt solid var(--line);
+        border-radius: 2mm;
+        padding: 2.5mm 4mm;
+      }
+      .layer b {
+        font-size: 9.5pt;
+      }
+      .layer span {
+        color: var(--muted);
+        font-size: 9pt;
+      }
+      .layer.hl {
+        border-color: var(--accent);
+        background: var(--soft);
+      }
+      .arrow {
+        text-align: center;
+        color: var(--muted);
+        font-size: 9pt;
+        line-height: 1;
+      }
+      .flowline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5mm;
+        align-items: center;
+        margin: 2mm 0 5mm;
+        break-inside: avoid;
+      }
+      .flowline span {
+        border: 0.8pt solid var(--accent);
+        color: var(--accent-ink);
+        background: var(--soft);
+        border-radius: 1.5mm;
+        padding: 1.2mm 2.5mm;
+        font-size: 9pt;
+        font-weight: 600;
+      }
+      .flowline i {
+        color: var(--muted);
+        font-style: normal;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6mm;
+      }
+      .card {
+        border: 0.8pt solid var(--line);
+        border-radius: 2mm;
+        padding: 3mm 4mm;
+        break-inside: avoid;
+      }
+      .card h3 {
+        margin-top: 0;
+      }
+      .kpi {
+        font-size: 22pt;
+        font-weight: 700;
+        color: var(--accent-ink);
+        line-height: 1.1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ───────────────────────── Cover ───────────────────────── -->
+    <div class="cover">
+      <div>
+        <div class="brand">Stecs · Ghina V1</div>
+        <h1>Ghina backend<br />technical documentation</h1>
+        <p class="sub">
+          How the API, the Postgres data model and the Zakat calculation engine work, how to run
+          them, and what is still open.
+        </p>
+      </div>
+      <div>
+        <div class="bar"></div>
+        <p></p>
+        <dl>
+          <dt>Version</dt>
+          <dd>V1, first backend cut</dd>
+          <dt>Date</dt>
+          <dd>10 December 2026</dd>
+          <dt>Rule set</dt>
+          <dd><code>2026.12-v1</code></dd>
+          <dt>Stack</dt>
+          <dd>Node.js 20+, TypeScript, Express 5, PostgreSQL, Drizzle ORM, Zod, Vitest</dd>
+          <dt>Sources</dt>
+          <dd>
+            GHINA V1 PRD, Zakat domain model diagrams (2 Dec 2026), Shariah Advisor comments on
+            Zakat asset categories, “conversational ghina” Figma screens 01–08
+          </dd>
+          <dt>Status</dt>
+          <dd>99 automated tests passing against PostgreSQL</dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ───────────────────────── Contents ───────────────────────── -->
+    <section>
+      <h2>Contents</h2>
+      <ul class="toc">
+        <li>
+          <span class="n">1</span>Overview<span class="d">What exists today and what does not</span>
+        </li>
+        <li>
+          <span class="n">2</span>Getting started<span class="d"
+            >Running the API and database locally</span
+          >
+        </li>
+        <li>
+          <span class="n">3</span>Architecture<span class="d"
+            >Layers, folders and how a request flows</span
+          >
+        </li>
+        <li>
+          <span class="n">4</span>Data model<span class="d"
+            >Tables, columns and the money format</span
+          >
+        </li>
+        <li>
+          <span class="n">5</span>Asset categories<span class="d"
+            >The 15 categories, their fields and Zakat treatment</span
+          >
+        </li>
+        <li>
+          <span class="n">6</span>API reference<span class="d"
+            >Stecs token auth, endpoints, request and response shapes, errors</span
+          >
+        </li>
+        <li>
+          <span class="n">7</span>Zakat engine<span class="d"
+            >Rules, Nisab, Hawl, the pool and in-kind results</span
+          >
+        </li>
+        <li>
+          <span class="n">8</span>Worked example<span class="d"
+            >The figures from the designs, reproduced by the engine</span
+          >
+        </li>
+        <li>
+          <span class="n">9</span>Testing<span class="d"
+            >What the test suite covers and how to run it</span
+          >
+        </li>
+        <li>
+          <span class="n">10</span>Open questions and next steps<span class="d"
+            >Pending rulings, gaps and recommended work</span
+          >
+        </li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 1 Overview ───────────────────────── -->
+    <section>
+      <h2><span class="num">1</span>Overview</h2>
+      <p class="lead">
+        Ghina is the Shariah-compliant wealth, Zakat and Wasiyyah experience inside the Stecs app.
+        This backend is the first build of its server side, focused on Zakat, which the PRD names as
+        the primary V1 experience.
+      </p>
+
+      <h3>What exists</h3>
+      <ul>
+        <li>
+          <b>A REST API</b> where a signed-in Stecs customer can manage their Ghina profile and add,
+          list, update and delete their assets and liabilities.
+        </li>
+        <li>
+          <b>Stecs sign-in.</b> The app exchanges the customer's Stecs token for a Ghina token.
+          Ghina checks the Stecs token with stecs-backend and creates the Ghina user from the
+          customer data Stecs returns; the Ghina token is then used on every other request.
+        </li>
+        <li>
+          <b>A PostgreSQL schema</b> with <code>users</code>, <code>assets</code> and
+          <code>liabilities</code> tables, managed with versioned migrations.
+        </li>
+        <li>
+          <b>Validation for every asset category.</b> Each of the 15 Zakat categories has its own
+          schema, and a build-time check guarantees the schemas and the engine describe the same
+          data.
+        </li>
+        <li>
+          <b>The Zakat engine</b>, a pure TypeScript module that turns a user's assets and debts
+          into a full, explainable Zakat result. Every rate and threshold lives in a versioned rule
+          set, and each rule is marked as confirmed or pending Shariah Board approval.
+        </li>
+        <li>
+          <b>Hijri date handling</b> for the one-year Zakat clock (Hawl), using the Umm al-Qura
+          calendar built into Node.js.
+        </li>
+        <li>
+          <b>Zakat calculations.</b> The engine runs on the user's stored assets, debts and Hawl
+          date with the latest market prices, and every saved result is kept as a frozen snapshot.
+        </li>
+      </ul>
+
+      <h3>What does not exist yet</h3>
+      <ul>
+        <li>Zakat payments, including part payments, recorded against a calculation.</li>
+        <li>
+          A live gold, silver and FX price feed. Prices are recorded by hand through an admin route;
+          calculations use the latest.
+        </li>
+        <li>Wasiyyah data collection and document generation (Epics 8–12).</li>
+        <li>Notifications and external bank connections (Epics 13–14, P1).</li>
+      </ul>
+
+      <h3>Design principles carried over from the PRD and diagrams</h3>
+      <ul>
+        <li>
+          <b>Manual first.</b> Everything works from data the user enters; connected accounts are
+          optional extras.
+        </li>
+        <li>
+          <b>Models hold inputs; versioned rules do the maths.</b> Asset records store only what the
+          user said. A Shariah ruling changes by publishing a new rule set, not by editing code.
+        </li>
+        <li>
+          <b>Transparent and reproducible.</b> A calculation records what was included, what was
+          left out and why, which debts were deducted, which Nisab applied, and the prices, FX rates
+          and rule version used.
+        </li>
+        <li>
+          <b>Pending rulings are explicit.</b> Where the Shariah Board has not confirmed a rule, the
+          engine still runs but marks the result as relying on a pending rule.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2 Getting started ───────────────────────── -->
+    <section>
+      <h2><span class="num">2</span>Getting started</h2>
+      <p class="lead">
+        You need Node.js 20 or later and either Docker or any PostgreSQL 13+ server.
+      </p>
+
+      <h3>First run</h3>
+      <pre><code>cp .env.example .env
+npm install
+npm run db:up        <span class="c"># Postgres in Docker on localhost:5433, with ghina and ghina_test databases</span>
+npm run db:migrate   <span class="c"># create the tables</span>
+npm run dev          <span class="c"># API on http://localhost:3000, reloads on save</span></code></pre>
+
+      <div class="note">
+        <p>
+          The Docker database listens on port <b>5433</b>, not the default 5432, so it does not
+          clash with a Postgres server already installed on the machine.
+        </p>
+      </div>
+
+      <h3>Environment variables</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 30%">Variable</th>
+            <th style="width: 36%">Default</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>PORT</code></td>
+            <td><code>3000</code></td>
+            <td>HTTP port</td>
+          </tr>
+          <tr>
+            <td><code>NODE_ENV</code></td>
+            <td><code>development</code></td>
+            <td>Environment name, shown at startup</td>
+          </tr>
+          <tr>
+            <td><code>DATABASE_URL</code></td>
+            <td class="small"><code>postgres://ghina:ghina@localhost:5433/ghina</code></td>
+            <td>Database the API and migrations use</td>
+          </tr>
+          <tr>
+            <td><code>STECS_BACKEND_BASE_URL</code></td>
+            <td>none; required</td>
+            <td>stecs-backend to check tokens against. The server will not start without it.</td>
+          </tr>
+          <tr>
+            <td><code>STECS_BACKEND_ACCESS_KEY</code></td>
+            <td>empty</td>
+            <td>Service key sent in the <code>Access</code> header</td>
+          </tr>
+          <tr>
+            <td><code>STECS_BACKEND_TIMEOUT_MS</code></td>
+            <td><code>5000</code></td>
+            <td>How long to wait for stecs-backend</td>
+          </tr>
+          <tr>
+            <td><code>GHINA_TOKEN_TTL_SECONDS</code></td>
+            <td><code>3600</code></td>
+            <td>How long a Ghina token lasts</td>
+          </tr>
+          <tr>
+            <td><code>GHINA_ADMIN_KEY</code></td>
+            <td>empty</td>
+            <td>Key for <code>/admin</code> routes. Empty switches them off.</td>
+          </tr>
+          <tr>
+            <td><code>TEST_DATABASE_URL</code></td>
+            <td class="small"><code>postgres://ghina:ghina@localhost:5433/ghina_test</code></td>
+            <td>Database the API tests use. Its tables are emptied before every test.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Scripts</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>npm run dev</code></td>
+            <td>Start the API with live reload</td>
+          </tr>
+          <tr>
+            <td><code>npm run build</code> / <code>npm start</code></td>
+            <td>Compile to <code>dist/</code>, then run the compiled server</td>
+          </tr>
+          <tr>
+            <td><code>npm test</code></td>
+            <td>Run all tests; the API tests need the test database</td>
+          </tr>
+          <tr>
+            <td><code>npm run db:up</code></td>
+            <td>Start Postgres in Docker and wait until it is healthy</td>
+          </tr>
+          <tr>
+            <td><code>npm run db:generate</code></td>
+            <td>Create a new SQL migration after changing <code>src/db/schema.ts</code></td>
+          </tr>
+          <tr>
+            <td><code>npm run db:migrate</code></td>
+            <td>Apply pending migrations to <code>DATABASE_URL</code></td>
+          </tr>
+          <tr>
+            <td><code>npm run lint</code> / <code>typecheck</code> / <code>format</code></td>
+            <td>ESLint, TypeScript checks and Prettier</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Changing the database schema</h3>
+      <ol>
+        <li>Edit <code>src/db/schema.ts</code>.</li>
+        <li>
+          Run <code>npm run db:generate</code>, which writes a new SQL file to
+          <code>drizzle/</code>. Review it and commit it.
+        </li>
+        <li>
+          Run <code>npm run db:migrate</code>. The tests apply migrations to the test database on
+          their own.
+        </li>
+      </ol>
+    </section>
+
+    <!-- ───────────────────────── 3 Architecture ───────────────────────── -->
+    <section>
+      <h2><span class="num">3</span>Architecture</h2>
+      <p class="lead">
+        The API is a thin layer over two independent parts: storage of the user's data, and a pure
+        calculation engine that never touches the database.
+      </p>
+
+      <h3>Layers</h3>
+      <div class="layers">
+        <div class="layer">
+          <b>Stecs auth</b
+          ><span
+            ><code>src/routes/auth.ts</code>, <code>src/middleware/auth.ts</code>,
+            <code>src/stecs/</code>. Exchanges a Stecs token for a Ghina token, then checks the
+            Ghina token on every <code>/me</code> request.</span
+          >
+        </div>
+        <div class="arrow">↓</div>
+        <div class="layer">
+          <b>Routes</b
+          ><span
+            ><code>src/routes/</code>. HTTP endpoints for the signed-in user under <code>/me</code>.
+            Call validation and repositories.</span
+          >
+        </div>
+        <div class="arrow">↓</div>
+        <div class="layer">
+          <b>Validation</b
+          ><span
+            ><code>src/validation/</code>. Zod schemas for every asset category, liabilities and
+            profiles. Invalid input never reaches the database.</span
+          >
+        </div>
+        <div class="arrow">↓</div>
+        <div class="layer">
+          <b>Repositories</b
+          ><span
+            ><code>src/repositories/</code>. All SQL, via Drizzle ORM. Every query is scoped to the
+            user id, so one user can never read or change another's records.</span
+          >
+        </div>
+        <div class="arrow">↓</div>
+        <div class="layer">
+          <b>PostgreSQL</b
+          ><span
+            ><code>src/db/</code> and <code>drizzle/</code>. Schema definition, connection pool and
+            versioned SQL migrations.</span
+          >
+        </div>
+        <div class="arrow">&nbsp;</div>
+        <div class="layer hl">
+          <b>Zakat engine</b
+          ><span
+            ><code>src/zakat/</code>. Pure functions with no I/O. Takes assets, debts, prices and a
+            rule set; returns a frozen calculation snapshot.
+            <code>assets.zakatAssets(userId)</code> loads stored assets in the exact shape it
+            expects.</span
+          >
+        </div>
+      </div>
+
+      <h3>Folder layout</h3>
+      <pre><code>src/
+  app.ts               <span class="c"># builds the Express app; used by the server and the tests</span>
+  server.ts            <span class="c"># starts HTTP, closes the DB pool on shutdown</span>
+  config.ts            <span class="c"># reads environment variables</span>
+  http-error.ts        <span class="c"># HttpError used for 400 / 404 responses</span>
+  middleware/auth.ts   <span class="c"># checks Ghina tokens on /me</span>
+  middleware/errors.ts <span class="c"># turns validation and HTTP errors into JSON responses</span>
+  stecs/client.ts      <span class="c"># calls stecs-backend authenticate-user</span>
+  routes/              <span class="c"># health, /auth, /me, /me/zakat and /admin</span>
+  validation/          <span class="c"># Zod schemas</span>
+  repositories/        <span class="c"># users, sessions, assets, liabilities, prices, calculations</span>
+  services/zakat.ts    <span class="c"># runs the engine on a user's stored data</span>
+  db/                  <span class="c"># schema.ts, client.ts, migrate.ts, migrate-cli.ts</span>
+  zakat/
+    assets.ts          <span class="c"># the 15 asset models and Liability</span>
+    money.ts           <span class="c"># Money in integer minor units</span>
+    market-data.ts     <span class="c"># gold/silver prices and FX rates; currency conversion</span>
+    dates.ts           <span class="c"># ISO dates and Hijri (Umm al-Qura) conversion</span>
+    ruleset.ts         <span class="c"># RuleSet type and RULESET_V1</span>
+    livestock.ts       <span class="c"># livestock Nisab tables</span>
+    engine.ts          <span class="c"># calculateZakat()</span>
+drizzle/               <span class="c"># generated SQL migrations</span>
+docker-compose.yml     <span class="c"># local Postgres</span>
+tests/                 <span class="c"># unit tests, and API tests against Postgres</span></code></pre>
+
+      <h3>Keeping the API and the engine in step</h3>
+      <p>
+        <code>src/validation/assets.ts</code> ends with a compile-time assertion that the type
+        inferred from the API schemas is exactly the engine's <code>ZakatAsset</code> type, minus
+        the id. If someone adds a field to one and not the other, <code>npm run typecheck</code> and
+        the build fail. This was verified by breaking a schema on purpose.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 4 Data model ───────────────────────── -->
+    <section class="flow">
+      <h2><span class="num">4</span>Data model</h2>
+      <p class="lead">
+        Six tables. Sessions, assets, liabilities and calculations belong to a user and are deleted
+        with them.
+      </p>
+
+      <h3>Money format</h3>
+      <p>
+        Every amount, in the API and inside <code>details</code>, is an object with an
+        <b>integer amount in minor units</b> (kobo, cents) and an ISO 4217 currency code. Whole
+        numbers mean sums never drift through floating-point rounding.
+      </p>
+      <pre><code>{ "amount": 250000000, "currency": "NGN" }   <span class="c"># ₦2,500,000</span>
+{ "amount": 500000,    "currency": "USD" }   <span class="c"># $5,000</span></code></pre>
+      <p>
+        Assets keep their original currency. The engine converts to the base currency at calculation
+        time with the FX rates it is given, and the breakdown shows both values.
+      </p>
+
+      <h3><code>users</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code></td>
+            <td>uuid, primary key</td>
+            <td>Generated by Postgres</td>
+          </tr>
+          <tr>
+            <td><code>stecs_customer_id</code></td>
+            <td>text, unique</td>
+            <td>The customer's id in stecs-backend. Every Ghina user is a Stecs customer.</td>
+          </tr>
+          <tr>
+            <td><code>email</code>, <code>name</code></td>
+            <td>text, nullable</td>
+            <td>From Stecs, refreshed at each token exchange</td>
+          </tr>
+          <tr>
+            <td><code>hawl_start_date</code></td>
+            <td>date, nullable</td>
+            <td>When the user's wealth first reached Nisab: the start of their Zakat year</td>
+          </tr>
+          <tr>
+            <td><code>country_of_residence</code></td>
+            <td>char(2), nullable</td>
+            <td>ISO country code, e.g. <code>NG</code>, <code>GB</code></td>
+          </tr>
+          <tr>
+            <td><code>display_currency</code></td>
+            <td>char(3)</td>
+            <td>Default <code>NGN</code></td>
+          </tr>
+          <tr>
+            <td><code>additional_currencies</code></td>
+            <td>char(3)[]</td>
+            <td>Other currencies the user holds; default empty</td>
+          </tr>
+          <tr>
+            <td><code>created_at</code>, <code>updated_at</code></td>
+            <td>timestamptz</td>
+            <td><code>updated_at</code> is set on every update</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3><code>auth_sessions</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code></td>
+            <td>uuid, primary key</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>user_id</code></td>
+            <td>uuid → users.id</td>
+            <td>Indexed; <code>ON DELETE CASCADE</code></td>
+          </tr>
+          <tr>
+            <td><code>token_hash</code></td>
+            <td>text, unique</td>
+            <td>SHA-256 of the Ghina token. The token itself is never stored.</td>
+          </tr>
+          <tr>
+            <td><code>expires_at</code></td>
+            <td>timestamptz</td>
+            <td>The token stops working after this</td>
+          </tr>
+          <tr>
+            <td><code>created_at</code></td>
+            <td>timestamptz</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3><code>market_prices</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>base_currency</code></td>
+            <td>char(3)</td>
+            <td>Currency the prices are in</td>
+          </tr>
+          <tr>
+            <td>
+              <code>gold_price_per_gram_minor</code>, <code>silver_price_per_gram_minor</code>
+            </td>
+            <td>bigint</td>
+            <td>One gram of pure metal, in minor units</td>
+          </tr>
+          <tr>
+            <td><code>fx_rates</code></td>
+            <td>jsonb</td>
+            <td>
+              Units of the base currency per unit of each other currency, e.g.
+              <code>{"USD": 1596}</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>as_of</code>, <code>source</code></td>
+            <td>timestamptz, text</td>
+            <td>When and where the prices were taken. The latest <code>as_of</code> is used.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3><code>zakat_calculations</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code></td>
+            <td>uuid, primary key</td>
+            <td>The engine's calculation id</td>
+          </tr>
+          <tr>
+            <td><code>user_id</code></td>
+            <td>uuid → users.id</td>
+            <td><code>ON DELETE CASCADE</code></td>
+          </tr>
+          <tr>
+            <td>
+              <code>as_of</code>, <code>status</code>, <code>base_currency</code>,
+              <code>total_due_minor</code>, <code>rule_set_version</code>
+            </td>
+            <td></td>
+            <td>Copied out of the snapshot for listing</td>
+          </tr>
+          <tr>
+            <td><code>snapshot</code></td>
+            <td>jsonb</td>
+            <td>The engine's full result, including every input and price</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small muted">
+        A database trigger refuses any <code>UPDATE</code> to <code>zakat_calculations</code>: a
+        saved calculation is a record of what the user was told, so it is never changed. A new
+        calculation is saved instead.
+      </p>
+
+      <h3><code>assets</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code></td>
+            <td>uuid, primary key</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>user_id</code></td>
+            <td>uuid → users.id</td>
+            <td>Indexed; <code>ON DELETE CASCADE</code></td>
+          </tr>
+          <tr>
+            <td><code>category</code></td>
+            <td>enum <code>asset_category</code></td>
+            <td>One of the 15 categories in section 5. Cannot be changed after creation.</td>
+          </tr>
+          <tr>
+            <td><code>label</code></td>
+            <td>text</td>
+            <td>The user's name for it, e.g. “GTBank savings”</td>
+          </tr>
+          <tr>
+            <td><code>details</code></td>
+            <td>jsonb</td>
+            <td>The fields specific to the category, validated on every write</td>
+          </tr>
+          <tr>
+            <td><code>include_in_zakat</code></td>
+            <td>boolean</td>
+            <td>
+              Default true. Off when the user says an asset should not count (PRD Feature 4.1)
+            </td>
+          </tr>
+          <tr>
+            <td><code>notes</code></td>
+            <td>text, nullable</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>created_at</code>, <code>updated_at</code></td>
+            <td>timestamptz</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small muted">
+        Why one table with a JSON column rather than 15 tables: the categories share almost nothing
+        beyond a label, and the engine needs them as one list. Validation happens in the application
+        before writing, so the JSON is never free-form.
+      </p>
+
+      <h3><code>liabilities</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code>, <code>user_id</code></td>
+            <td>uuid</td>
+            <td>As for assets</td>
+          </tr>
+          <tr>
+            <td><code>type</code></td>
+            <td>enum <code>liability_type</code></td>
+            <td>
+              <code>personal_loan</code>, <code>mortgage</code>, <code>vehicle_financing</code>,
+              <code>cooperative_debt</code>, <code>credit_facility</code>, <code>family_debt</code>,
+              <code>outstanding_bill</code>, <code>supplier</code>, <code>other</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>label</code></td>
+            <td>text</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>amount_minor</code></td>
+            <td>bigint</td>
+            <td>Amount in minor units</td>
+          </tr>
+          <tr>
+            <td><code>currency</code></td>
+            <td>char(3)</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>due_date</code></td>
+            <td>date, nullable</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>notes</code>, timestamps</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ───────────────────────── 5 Asset categories ───────────────────────── -->
+    <section class="flow">
+      <h2><span class="num">5</span>Asset categories</h2>
+      <p class="lead">
+        One category per Zakat model in the domain diagram, plus <code>personal_use</code> so the
+        breakdown can explain why a home or car is left out. Every asset also has a
+        <code>label</code>.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 23%">Category</th>
+            <th style="width: 37%">Fields</th>
+            <th>How it counts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>monetary</code></td>
+            <td class="small">
+              holdingType (bank_account, digital_wallet, cash, foreign_currency,
+              cooperative_savings, pension_payment), amount, source (manual, connected)
+            </td>
+            <td>Shared pool, <b>Money</b></td>
+          </tr>
+          <tr>
+            <td><code>gold_silver</code></td>
+            <td class="small">
+              metal, weightGrams + karat (gold) or fineness (silver), or marketValue
+            </td>
+            <td>Pool, Money. Valued as weight × purity × price per gram</td>
+          </tr>
+          <tr>
+            <td><code>pension</code></td>
+            <td class="small">accessible, withdrawable, lumpSums[{amount, receivedOn}]</td>
+            <td>
+              Accessible amount joins Money. Locked pensions are excluded. Each lump sum has its own
+              one-year clock
+            </td>
+          </tr>
+          <tr>
+            <td><code>crypto</code></td>
+            <td class="small">coinTypes, holdingStyle (traded, long_term), marketValue, sales[]</td>
+            <td>
+              Traded: full value yearly (<b>Investments</b>). Long-term: only sales in the last
+              lunar year <span class="tag pending">pending</span>
+            </td>
+          </tr>
+          <tr>
+            <td><code>appreciation_investment</code></td>
+            <td class="small">investmentTypes, currentValue, sales[{proceeds, date}]</td>
+            <td>Only sale proceeds in the last lunar year count. Unsold holdings are excluded</td>
+          </tr>
+          <tr>
+            <td><code>real_estate_investment</code></td>
+            <td class="small">
+              purpose (sale, income, resale), currentValue, sales[], rentalCashHeld
+            </td>
+            <td>
+              Income: only rental cash still held. Sale/resale: on sale by default
+              <span class="tag pending">pending</span>
+            </td>
+          </tr>
+          <tr>
+            <td><code>trade_goods</code></td>
+            <td class="small">tradedTypes, marketValue, hasSupplierDebts</td>
+            <td>
+              Pool, <b>Business</b>, at market value yearly <span class="tag pending">pending</span>
+            </td>
+          </tr>
+          <tr>
+            <td><code>business_assets</code></td>
+            <td class="small">inventoryValue, businessCash, receivables</td>
+            <td>Pool, Business. Equipment, vehicles and IP are never included</td>
+          </tr>
+          <tr>
+            <td><code>receivable</code></td>
+            <td class="small">
+              purpose (business, personal), amountOwed, receivedOn, amountReceived
+            </td>
+            <td>
+              Business: Business pool yearly. Personal: nothing until received, then one year's
+              Zakat (<b>Receivables</b>)
+            </td>
+          </tr>
+          <tr>
+            <td><code>animal_farming</code></td>
+            <td class="small">stockValue (broilers, fish), eggIncome</td>
+            <td>Pool, Business. Layer hens count only when sold</td>
+          </tr>
+          <tr>
+            <td><code>received_asset</code></td>
+            <td class="small">
+              source (inheritance, gift, waqf), assetType, valueToday, receivedOn
+            </td>
+            <td>Own one-year clock from the receipt date; joins Money once complete</td>
+          </tr>
+          <tr>
+            <td><code>personal_use</code></td>
+            <td class="small">kind (home, vehicle, jewellery, other), value</td>
+            <td>Never counted; shown as excluded with a reason</td>
+          </tr>
+          <tr>
+            <td><code>livestock</code></td>
+            <td class="small">
+              animal (camel, cattle, sheep_goat), headCount, ownershipShare (0–100),
+              herdSizeReachedOn
+            </td>
+            <td>
+              <b>In kind</b> from the Maliki tables, on the user's share, after its own one-year
+              clock
+            </td>
+          </tr>
+          <tr>
+            <td><code>agricultural</code></td>
+            <td class="small">
+              crop, watering (rain, irrigated, mixed), dominantWatering, quantity, unit (kg,
+              bag_50kg, bag_100kg, tonne), harvestedOn, pricePerKg
+            </td>
+            <td>
+              <b>At harvest</b>, no Hawl. Nisab 609.84 kg. 10% rain-fed, 5% irrigated, mixed
+              <span class="tag pending">pending</span>
+            </td>
+          </tr>
+          <tr>
+            <td><code>windfall</code></td>
+            <td class="small">
+              obtainedBy (found, mined), metal, quantityGrams, value, obtainedOn
+            </td>
+            <td>
+              <b>Immediately.</b> Found: 20% of any amount. Mined: 2.5% once 85 g gold or 595 g
+              silver
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small muted">
+        Optional fields may be left out. Dates are <code>YYYY-MM-DD</code>. Money fields use the
+        format in section 4.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 6 API reference ───────────────────────── -->
+    <section class="flow">
+      <h2><span class="num">6</span>API reference</h2>
+      <p class="lead">
+        JSON over HTTP. Every <code>/me</code> route acts on the signed-in Stecs customer.
+      </p>
+
+      <h3>Authentication</h3>
+      <p>
+        Ghina has no logins of its own. The app exchanges the customer's Stecs token for a Ghina
+        token once, then sends the Ghina token on every other request.
+      </p>
+      <div class="flowline">
+        <span>POST /auth/token with Stecs token</span><i>→</i><span>Ghina calls stecs-backend</span
+        ><i>→</i><span>Create or update Ghina user</span><i>→</i><span>Return Ghina token</span
+        ><i>→</i><span>/me requests with Ghina token</span>
+      </div>
+      <pre><code>POST /auth/token
+{ "stecsToken": "12|fT9…" }
+
+<span class="c">→ 201</span>
+{ "accessToken": "ghina_TJcoxeec…", "tokenType": "Bearer", "expiresAt": "2026-12-10T13:25:39Z",
+  "user": { "id": "6c0e…", "stecsCustomerId": "1042", "email": "aisha@example.com", … } }</code></pre>
+      <ul>
+        <li>
+          Ghina calls
+          <code>GET &lt;STECS_BACKEND_BASE_URL&gt;/api/utils/authenticate-user</code> with the Stecs
+          token as a bearer token and the service key in an <code>Access</code> header, the way
+          stecs-peers does. stecs-backend answers
+          <code>{"data": {"status": true, "id": …, "email": …, "name": …}}</code>.
+        </li>
+        <li>
+          Ghina finds the user by <code>stecs_customer_id</code>, creating them the first time and
+          refreshing email and name after that, then issues a random token. Only its SHA-256 hash is
+          stored, in <code>auth_sessions</code>.
+        </li>
+        <li>
+          Every <code>/me</code> request sends <code>Authorization: Bearer ghina_…</code>. Ghina
+          checks it against its own database; stecs-backend is not called again.
+        </li>
+        <li>
+          The token lasts <code>GHINA_TOKEN_TTL_SECONDS</code> (1 hour by default). After that the
+          app exchanges a Stecs token again. <code>POST /auth/logout</code> with the Ghina token
+          ends that session early; the user's other sessions keep working. A Stecs sign-out does not
+          end a Ghina session before it expires.
+        </li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Result</th>
+            <th class="num">Ghina answers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/auth/token</code>: <code>stecsToken</code> missing</td>
+            <td class="num">400</td>
+          </tr>
+          <tr>
+            <td><code>/auth/token</code>: Stecs rejects the token, or its session has ended</td>
+            <td class="num">401</td>
+          </tr>
+          <tr>
+            <td>
+              <code>/auth/token</code>: stecs-backend unreachable, slower than the timeout, or
+              answering 5xx
+            </td>
+            <td class="num">503</td>
+          </tr>
+          <tr>
+            <td><code>/auth/token</code>: stecs-backend's reply has no customer id</td>
+            <td class="num">502</td>
+          </tr>
+          <tr>
+            <td><code>/me</code>: Ghina token missing, unknown, expired or logged out</td>
+            <td class="num">401</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Endpoints</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 11%">Method</th>
+            <th style="width: 34%">Path</th>
+            <th>What it does</th>
+            <th class="num">Success</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/health</code></td>
+            <td>Liveness check; no token needed</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">POST</td>
+            <td><code>/auth/token</code></td>
+            <td>Exchange a Stecs token for a Ghina token</td>
+            <td class="num">201</td>
+          </tr>
+          <tr>
+            <td class="method">POST</td>
+            <td><code>/auth/logout</code></td>
+            <td>End the session for the Ghina token sent</td>
+            <td class="num">204</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me</code></td>
+            <td>The signed-in user</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">PATCH</td>
+            <td><code>/me</code></td>
+            <td>Update profile fields</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me/assets</code></td>
+            <td>List the user's assets, oldest first</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">POST</td>
+            <td><code>/me/assets</code></td>
+            <td>Add an asset</td>
+            <td class="num">201</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me/assets/:assetId</code></td>
+            <td>Get one asset</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">PATCH</td>
+            <td><code>/me/assets/:assetId</code></td>
+            <td>Change some fields</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">DELETE</td>
+            <td><code>/me/assets/:assetId</code></td>
+            <td>Delete an asset</td>
+            <td class="num">204</td>
+          </tr>
+          <tr>
+            <td class="method">GET / POST</td>
+            <td><code>/me/liabilities</code></td>
+            <td>List or add liabilities</td>
+            <td class="num">200 / 201</td>
+          </tr>
+          <tr>
+            <td class="method">GET / PATCH / DELETE</td>
+            <td><code>/me/liabilities/:liabilityId</code></td>
+            <td>Get, change or delete a liability</td>
+            <td class="num">200 / 204</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me/zakat/nisab</code></td>
+            <td>Today's estimated Nisab from the latest prices</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me/zakat/estimate</code></td>
+            <td>Work out Zakat now, without saving</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">POST</td>
+            <td><code>/me/zakat/calculations</code></td>
+            <td>Work out Zakat and save it</td>
+            <td class="num">201</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me/zakat/calculations</code></td>
+            <td>Saved calculations, newest first</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/me/zakat/calculations/:id</code></td>
+            <td>One saved calculation in full</td>
+            <td class="num">200</td>
+          </tr>
+          <tr>
+            <td class="method">POST</td>
+            <td><code>/admin/market-prices</code></td>
+            <td>Record gold, silver and FX prices</td>
+            <td class="num">201</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td><code>/admin/market-prices/:currency/latest</code></td>
+            <td>The prices calculations use now</td>
+            <td class="num">200</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Calculate Zakat</h3>
+      <p>
+        Runs the engine on the user's stored assets (those with <code>includeInZakat</code>), debts
+        and <code>hawlStartDate</code>, with the latest market prices in their
+        <code>displayCurrency</code>. <code>asOf</code> is optional: it defaults to today in Lagos
+        and cannot be in the future. The reply is the engine's full result (section 7), saved to the
+        user's history. <code>GET /me/zakat/estimate?asOf=…</code> returns the same without saving.
+      </p>
+      <pre><code>POST /me/zakat/calculations
+{ "asOf": "2026-12-09" }
+
+<span class="c">→ 201</span>
+{ "id": "…", "status": "due", "asOf": "2026-12-09", "baseCurrency": "NGN",
+  "hawl": { "start": "2025-12-11", "end": "2026-11-30", "complete": true, … },
+  "pool": { "net": { "amount": 5572720000, … }, "due": { "amount": 139318000, … }, … },
+  "livestock": [ … ], "harvests": [ … ], "windfalls": [ … ],
+  "totalDueInMoney": { "amount": 139318000, "currency": "NGN" },
+  "pendingRules": ["cryptoTraded", "debtDeduction", "realEstateIncome", "tradeGoods"],
+  "inputs": { "assets": [ … ], "liabilities": [ … ], "market": { … } } }</code></pre>
+      <p class="small">
+        Answers <code>422</code> when there are no prices in the user's currency, or an asset or
+        debt is in a currency the prices have no FX rate for.
+      </p>
+
+      <h3>Estimated Nisab</h3>
+      <p>
+        Today's Nisab from the latest prices, in the user's display currency or
+        <code>?currency=</code>. Uses the same function as the engine, so it matches what a
+        calculation would record. An estimate, because prices move.
+      </p>
+      <pre><code>GET /me/zakat/nisab
+
+<span class="c">→ 200</span>
+{ "currency": "NGN", "ruleSetVersion": "2026.12-v1",
+  "threshold": { "amount": 107100000, "currency": "NGN" }, "applied": "silver", "basis": "lower",
+  "gold":   { "grams": 85,  "pricePerGram": { "amount": 12000000, … }, "value": { "amount": 1020000000, … } },
+  "silver": { "grams": 595, "pricePerGram": { "amount": 180000, … },   "value": { "amount": 107100000, … } },
+  "harvestKg": 609.84, "livestockHead": { "camel": 5, "cattle": 30, "sheep_goat": 40 },
+  "prices": { "asOf": "2026-12-09T09:00:00.000Z", "source": "manual" } }</code></pre>
+      <p class="small"><code>422</code> when there are no prices in that currency.</p>
+
+      <h3>Record market prices</h3>
+      <p>
+        There is no price feed yet. Operations record prices with the <code>X-Admin-Key</code>
+        header (<code>GHINA_ADMIN_KEY</code>). Amounts are minor units of the base currency.
+      </p>
+      <pre><code>POST /admin/market-prices
+X-Admin-Key: …
+{ "baseCurrency": "NGN", "goldPricePerGram": 12000000, "silverPricePerGram": 180000,
+  "fxRates": { "USD": 1596 }, "asOf": "2026-12-10T09:00:00Z", "source": "manual" }</code></pre>
+
+      <h3>Get the signed-in user</h3>
+      <pre><code>GET /me
+Authorization: Bearer ghina_TJcoxeec…
+
+<span class="c">→ 200</span>
+{ "id": "6c0e…", "stecsCustomerId": "1042", "email": "aisha@example.com", "name": "Aisha",
+  "countryOfResidence": null, "displayCurrency": "NGN", "additionalCurrencies": [],
+  "createdAt": "…", "updatedAt": "…" }</code></pre>
+
+      <h3>Add an asset</h3>
+      <p>
+        The body is the category's fields plus <code>category</code> and <code>label</code>.
+        <code>includeInZakat</code> (default true) and <code>notes</code> are optional.
+      </p>
+      <pre><code>POST /me/assets
+{ "category": "gold_silver", "label": "Gold", "metal": "gold", "weightGrams": 120, "karat": 22 }
+
+<span class="c">→ 201  The category's fields come back side by side with the stored ones</span>
+{ "metal": "gold", "weightGrams": 120, "karat": 22,
+  "id": "a41f…", "userId": "6c0e…", "category": "gold_silver", "label": "Gold",
+  "includeInZakat": true, "notes": null, "createdAt": "…", "updatedAt": "…" }</code></pre>
+
+      <h3>Update part of an asset</h3>
+      <p>
+        Send only the fields that change. <code>null</code> clears an optional field. The merged
+        result is validated as a whole, so an update cannot leave an asset invalid, and
+        <code>category</code> cannot change.
+      </p>
+      <pre><code>PATCH /me/assets/a41f…
+{ "weightGrams": 150, "karat": null, "notes": "Coins" }</code></pre>
+
+      <h3>Add a liability</h3>
+      <pre><code>POST /me/liabilities
+{ "type": "vehicle_financing", "label": "Vehicle financing",
+  "amount": { "amount": 450000000, "currency": "NGN" }, "dueDate": "2027-06-30" }</code></pre>
+
+      <h3>Errors</h3>
+      <table>
+        <thead>
+          <tr>
+            <th class="num" style="width: 12%">Status</th>
+            <th>When</th>
+            <th>Body</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">401 / 502 / 503</td>
+            <td>Sign-in failed or the Ghina token is not valid; see Authentication</td>
+            <td class="small">
+              <code
+                >{"error":"Your Ghina token is invalid or has expired. Get a new one from
+                /auth/token."}</code
+              >
+            </td>
+          </tr>
+          <tr>
+            <td class="num">400</td>
+            <td>A field is missing or invalid</td>
+            <td class="small">
+              <code
+                >{"error":"Validation failed","issues":[{"path":"amount.currency","message":"Use a
+                3-letter currency code, e.g. NGN"}]}</code
+              >
+            </td>
+          </tr>
+          <tr>
+            <td class="num">400</td>
+            <td>A PATCH tries to change an asset's category</td>
+            <td class="small">
+              <code
+                >{"error":"An asset’s category cannot change. Delete it and add a new one."}</code
+              >
+            </td>
+          </tr>
+          <tr>
+            <td class="num">404</td>
+            <td>
+              The asset or liability does not exist, belongs to another customer, or the id is not a
+              UUID
+            </td>
+            <td class="small"><code>{"error":"Asset not found"}</code></td>
+          </tr>
+          <tr>
+            <td class="num">500</td>
+            <td>Unexpected server error; details are logged, not returned</td>
+            <td class="small"><code>{"error":"Internal server error"}</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ───────────────────────── 7 Zakat engine ───────────────────────── -->
+    <section class="flow">
+      <h2><span class="num">7</span>Zakat engine</h2>
+      <p class="lead">
+        One function, <code>calculateZakat(input)</code>, runs the whole calculation and returns a
+        frozen snapshot. It reads no database and no clock except the date it is given, so the same
+        input always produces the same result.
+      </p>
+
+      <div class="flowline">
+        <span>Assets</span><i>→</i><span>Classify by rule</span><i>→</i
+        ><span>Value in base currency</span><i>→</i><span>Deduct debts (per rule)</span><i>→</i
+        ><span>Check Nisab</span><i>→</i><span>Check Hawl</span><i>→</i><span>Apply rate</span
+        ><i>→</i><span>Snapshot</span>
+      </div>
+
+      <h3>Input</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>userId</code>, <code>asOf</code></td>
+            <td>Whose calculation, and the day it is for</td>
+          </tr>
+          <tr>
+            <td><code>hawlStartDate</code></td>
+            <td>When the shared pool first reached Nisab, as the user set it. May be null.</td>
+          </tr>
+          <tr>
+            <td><code>assets</code>, <code>liabilities</code></td>
+            <td>From <code>assets.zakatAssets(userId)</code> and the liabilities repository</td>
+          </tr>
+          <tr>
+            <td><code>market</code></td>
+            <td>
+              Gold and silver price per gram, FX rates to the base currency, and when they were
+              taken
+            </td>
+          </tr>
+          <tr>
+            <td><code>rules</code></td>
+            <td>The rule set to apply, normally <code>RULESET_V1</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Three ways an asset is calculated</h3>
+      <div class="two">
+        <div class="card">
+          <h3>Shared pool</h3>
+          <p class="small">
+            Money, gold and silver, pensions, crypto, investments, trade goods, business assets,
+            receivables, animal farming and received assets are summed into one pool. Nisab and Hawl
+            are checked on the total, then 2.5% applies. The result groups the pool into Money,
+            Investments, Business &amp; trade, and Receivables, as on the result screen.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Calculated on their own</h3>
+          <p class="small">
+            <b>Livestock</b>: due in animals from the herd tables, on the user's share, after the
+            herd's own one-year clock. <b>Crops</b>: at harvest, no Hawl, in kilograms.
+            <b>Windfall and mining</b>: immediately; mined metal in grams, found treasure in money.
+          </p>
+        </div>
+      </div>
+
+      <h3>Nisab</h3>
+      <p>
+        Gold Nisab is 85 g × the gold price; silver Nisab is 595 g × the silver price. The pool uses
+        the lower of the two, as the Shariah Advisor recommends; this is the
+        <code>poolNisabBasis</code> rule and can be switched to gold-only or silver-only in a new
+        rule set.
+      </p>
+
+      <h3>Hawl (the one-year clock)</h3>
+      <ul>
+        <li>
+          A Hawl lasts one <b>lunar</b> year (354 or 355 days), worked out on the Umm al-Qura Hijri
+          calendar built into Node.js. No extra library is needed.
+        </li>
+        <li>
+          It ends on the same Hijri day a year later. If that day does not exist (the 30th of a
+          29-day month), the last day of the month is used.
+        </li>
+        <li>
+          The shared pool uses the user's Hawl start date. Pension lump sums, inheritances, gifts
+          and Waqf distributions each run <b>their own clock</b> from the day received, and are left
+          out of the pool, with the end date shown, until it completes.
+        </li>
+      </ul>
+
+      <h3>Status</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>When</th>
+            <th>Amount due</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>not_eligible</code></td>
+            <td>The net pool is below Nisab</td>
+            <td>Zero</td>
+          </tr>
+          <tr>
+            <td><code>hawl_in_progress</code></td>
+            <td>Above Nisab but the Hawl has not ended, or no start date is set</td>
+            <td>Zero; <code>estimated</code> shows what it would be</td>
+          </tr>
+          <tr>
+            <td><code>due</code></td>
+            <td>Above Nisab and the Hawl is complete</td>
+            <td>2.5% of the net pool</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>What the snapshot contains</h3>
+      <ul>
+        <li>
+          Status, Hawl dates in both calendars with days remaining and progress, and the gold,
+          silver and applied Nisab.
+        </li>
+        <li>
+          Every pool line, included or excluded, with its value in the base currency, its original
+          currency amount and a plain-language reason.
+        </li>
+        <li>
+          Each debt with the amount deducted and why; the gross, deducted and net pool; per-group
+          totals; the estimate and the amount due.
+        </li>
+        <li>
+          Livestock, harvest and windfall results in their own units, plus the list of animals that
+          may not be given as Zakat.
+        </li>
+        <li>
+          <code>totalDueInMoney</code>, <code>pendingRules</code>, the rule set version, and a full
+          copy of the inputs, prices and FX rates used.
+        </li>
+      </ul>
+      <p>
+        The snapshot is deeply frozen. Running the engine again on its stored inputs gives an
+        identical result; this is tested.
+      </p>
+    </section>
+
+    <section class="flow">
+      <h3 style="margin-top: 0">Rule set <code>2026.12-v1</code></h3>
+      <p>
+        Every rate, threshold and treatment comes from here. To apply a Shariah Board ruling,
+        publish a new version with the changed rule; no engine code changes. The result's
+        <code>pendingRules</code> lists any pending rule it used, so the app can label the result.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Value</th>
+            <th>Status</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>pooledRate</code></td>
+            <td>2.5%</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>nisabGoldGrams</code></td>
+            <td>85 g</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>20 mithqal</td>
+          </tr>
+          <tr>
+            <td><code>nisabSilverGrams</code></td>
+            <td>595 g</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>200 dirhams</td>
+          </tr>
+          <tr>
+            <td><code>poolNisabBasis</code></td>
+            <td>lower</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>Lower of gold and silver</td>
+          </tr>
+          <tr>
+            <td><code>debtDeduction</code></td>
+            <td>none</td>
+            <td><span class="tag pending">pending</span></td>
+            <td>Debts recorded, not deducted</td>
+          </tr>
+          <tr>
+            <td><code>cryptoTraded</code></td>
+            <td>annual market value</td>
+            <td><span class="tag pending">pending</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>cryptoLongTerm</code></td>
+            <td>on sale</td>
+            <td><span class="tag pending">pending</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>realEstateHeldForSale</code></td>
+            <td>on sale</td>
+            <td><span class="tag pending">pending</span></td>
+            <td>Advisor table says annual on full value</td>
+          </tr>
+          <tr>
+            <td><code>realEstateIncome</code></td>
+            <td>income held as cash</td>
+            <td><span class="tag pending">pending</span></td>
+            <td>Property itself excluded</td>
+          </tr>
+          <tr>
+            <td><code>tradeGoods</code></td>
+            <td>annual market value</td>
+            <td><span class="tag pending">pending</span></td>
+            <td>Supplier-debt treatment open</td>
+          </tr>
+          <tr>
+            <td><code>personalReceivable</code></td>
+            <td>one year on receipt</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>ownClockAssets</code></td>
+            <td>Hawl from receipt</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>Inheritance, gifts, Waqf, lump sums</td>
+          </tr>
+          <tr>
+            <td><code>harvestNisabKg</code></td>
+            <td>609.84 kg</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>harvestRainRate</code> / <code>harvestIrrigatedRate</code></td>
+            <td>10% / 5%</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>harvestMixed</code></td>
+            <td>dominant or average</td>
+            <td><span class="tag pending">pending</span></td>
+            <td>7.5% when equal</td>
+          </tr>
+          <tr>
+            <td><code>rikazRate</code></td>
+            <td>20%</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>Found treasure, any amount</td>
+          </tr>
+          <tr>
+            <td><code>miningRate</code></td>
+            <td>2.5%</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>Once 85 g gold / 595 g silver</td>
+          </tr>
+          <tr>
+            <td><code>livestockTables</code></td>
+            <td>Maliki v1</td>
+            <td><span class="tag ok">confirmed</span></td>
+            <td>Tables below</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Livestock tables</h3>
+      <p>The user's count is their share of the herd, rounded down: 60% of 75 sheep is 45.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Animal</th>
+            <th>Nisab</th>
+            <th>Due</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Camels</td>
+            <td>5</td>
+            <td class="small">
+              5–24: 1 sheep per 5 · 25–35: 1 bint makhad · 36–45: 1 bint labun · 46–60: 1 hiqqa ·
+              61–75: 1 jadh'a · 76–90: 2 bint labun · 91–120: 2 hiqqa · above 120: 1 hiqqa per 50
+              and 1 bint labun per 40
+            </td>
+          </tr>
+          <tr>
+            <td>Cattle and buffalo</td>
+            <td>30</td>
+            <td class="small">
+              30–39: 1 tabi' · 40–59: 1 musinna · 60 and above: 1 musinna per 40 and 1 tabi' per 30
+              (60 → 2 tabi', 70 → 1 + 1, 90 → 3 tabi')
+            </td>
+          </tr>
+          <tr>
+            <td>Sheep and goats</td>
+            <td>40</td>
+            <td class="small">40–120: 1 · 121–200: 2 · 201–399: 3 · 400 and above: 1 per 100</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ───────────────────────── 8 Worked example ───────────────────────── -->
+    <section class="flow">
+      <h2><span class="num">8</span>Worked example</h2>
+      <p class="lead">
+        Aisha's answers in Figma screens 02–06, entered through the API, stored in Postgres and
+        passed to the engine. Every figure matches the designs. This is an automated test.
+      </p>
+
+      <div class="two" style="margin-bottom: 5mm">
+        <div class="card">
+          <div class="muted small">Zakat due</div>
+          <div class="kpi">₦1,393,180</div>
+          <div class="small muted">2.5% of ₦55,727,200 · Hawl ended 30 Nov 2026</div>
+        </div>
+        <div class="card">
+          <div class="muted small">Paid in kind</div>
+          <div class="kpi" style="font-size: 15pt">1 sheep · 120 kg rice · 2.5 g gold</div>
+          <div class="small muted">Rice ≈ ₦156,000 · gold ≈ ₦300,000</div>
+        </div>
+      </div>
+
+      <h3>Market data used</h3>
+      <p class="small">
+        Gold ₦120,000/g · silver ₦1,800/g · 1 USD = ₦1,596. Gold Nisab ₦10,200,000;
+        <b>silver Nisab ₦1,071,000 applied</b> (the lower). Hawl 11 Dec 2025 (20 Jumada al-Akhirah
+        1447) to 30 Nov 2026 (20 Jumada al-Akhirah 1448).
+      </p>
+
+      <h3>Shared pool</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>What is in it</th>
+            <th class="num">Value</th>
+            <th class="num">Zakat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Money</td>
+            <td class="small">
+              GTBank ₦2,500,000 · UK savings $5,000 = ₦7,980,000 · mobile money ₦180,000 · cash
+              ₦300,000 · 120 g of 22k gold = 110 g pure = ₦13,200,000
+            </td>
+            <td class="num">₦24,160,000</td>
+            <td class="num">₦604,000</td>
+          </tr>
+          <tr>
+            <td>Investments</td>
+            <td class="small">
+              Traded crypto $3,200 = ₦5,107,200 · shares sold 22 Sep 2026 ₦4,800,000 · REIT income
+              held ₦650,000
+            </td>
+            <td class="num">₦10,557,200</td>
+            <td class="num">₦263,930</td>
+          </tr>
+          <tr>
+            <td>Business &amp; trade</td>
+            <td class="small">
+              Trade stock ₦8,750,000 · inventory ₦6,200,000 · business cash ₦1,450,000 · owed to the
+              business ₦900,000 · broilers ₦2,400,000 · eggs ₦560,000
+            </td>
+            <td class="num">₦20,260,000</td>
+            <td class="num">₦506,500</td>
+          </tr>
+          <tr>
+            <td>Receivables</td>
+            <td class="small">Loan repaid by cousin, 2 Nov 2026</td>
+            <td class="num">₦750,000</td>
+            <td class="num">₦18,750</td>
+          </tr>
+          <tr class="total">
+            <td colspan="2">Net Zakatable wealth (no debts deducted)</td>
+            <td class="num">₦55,727,200</td>
+            <td class="num">₦1,393,180</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Left out, and why</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="num">Value</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Flat in Lekki</td>
+            <td class="num">₦60,000,000</td>
+            <td>A home you live in is not Zakatable</td>
+          </tr>
+          <tr>
+            <td>Pension</td>
+            <td class="num">—</td>
+            <td>Locked until retirement</td>
+          </tr>
+          <tr>
+            <td>Pension lump sum, received 14 Aug 2026</td>
+            <td class="num">₦1,200,000</td>
+            <td>Own one-year clock, ends August 2027</td>
+          </tr>
+          <tr>
+            <td>Inheritance, received 18 Apr 2026</td>
+            <td class="num">₦3,000,000</td>
+            <td>Own one-year clock, ends April 2027</td>
+          </tr>
+          <tr>
+            <td>Vehicle financing and supplier debts</td>
+            <td class="num">₦5,800,000</td>
+            <td>Recorded; not deducted while the debt rule is pending</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small">
+        The result lists four pending rules: <code>cryptoTraded</code>, <code>debtDeduction</code>,
+        <code>realEstateIncome</code> and <code>tradeGoods</code>.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 9 Testing ───────────────────────── -->
+    <section>
+      <h2><span class="num">9</span>Testing</h2>
+      <p class="lead">
+        99 tests in eight files, run with Vitest. The API tests use a real PostgreSQL database;
+        stecs-backend is replaced by a stand-in.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Covers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>tests/zakat/engine.test.ts</code></td>
+            <td>
+              The worked example figure by figure; Nisab; Hawl; exclusions and reasons; debts not
+              deducted while pending; in-kind results; pending-rule reporting; snapshot immutability
+              and reproducibility; below-Nisab and Hawl-in-progress statuses; switching debt
+              deduction on through a new rule set; long-term crypto; mixed watering; found treasure.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/zakat/livestock.test.ts</code></td>
+            <td>
+              Every band of the camel, cattle and sheep tables, including combinations above 120
+              camels.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/zakat/dates.test.ts</code></td>
+            <td>
+              Hijri conversion and adding or subtracting lunar years against the dates in the
+              designs.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/api/auth.test.ts</code></td>
+            <td>
+              Token exchange: creating the user from the Stecs customer, reusing and refreshing them
+              later, rejected and missing Stecs tokens, stecs-backend down, only a hash stored.
+              Ghina tokens on <code>/me</code>: no extra stecs-backend calls, Stecs or unknown
+              tokens rejected, expiry, logout, other sessions unaffected, profile updates.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/api/users-assets.test.ts</code></td>
+            <td>
+              Storing all asset types from the designs; the stored-data-to-engine round trip
+              (₦1,393,180); include-in-Zakat switch; validation messages; partial updates and
+              clearing fields; category lock; one customer cannot see or change another's assets;
+              deletes; liabilities CRUD; malformed ids.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/api/zakat.test.ts</code></td>
+            <td>
+              Estimated Nisab (designs' prices, latest prices, currency choice, matches the engine);
+              the designs' ₦1,393,180 calculated from Aisha's stored data and saved; history and
+              single calculations; saved results unchanged after data or prices change; the update
+              trigger; estimates not saved; today as default and no future dates; missing prices and
+              FX rates; privacy between customers; recording prices and the admin key.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/stecs/client.test.ts</code></td>
+            <td>
+              The stecs-backend client against a local HTTP server: headers sent, reply parsing,
+              <code>status: false</code>, 401, missing customer id, 5xx, timeouts, unreachable host.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tests/health.test.ts</code></td>
+            <td>Root, health and 404 routes.</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre><code>npm run db:up   <span class="c"># once, so the test database exists</span>
+npm test</code></pre>
+      <p class="small muted">
+        The API tests empty the test database's tables before each test. Never point
+        <code>TEST_DATABASE_URL</code> at a database whose data you need.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 10 Open questions ───────────────────────── -->
+    <section>
+      <h2><span class="num">10</span>Open questions and next steps</h2>
+
+      <h3>For the Shariah Board</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 30%">Question</th>
+            <th>Detail</th>
+            <th style="width: 22%">Engine today</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Can debts be deducted?</td>
+            <td class="small">The PRD says not to deduct until confirmed.</td>
+            <td class="small">Recorded, not deducted</td>
+          </tr>
+          <tr>
+            <td>Property held to sell at a profit</td>
+            <td class="small">
+              The Advisor table says Zakat yearly on the full value; the PRD flow and diagram say
+              only on sale.
+            </td>
+            <td class="small">On sale; one rule to switch</td>
+          </tr>
+          <tr>
+            <td>Nisab for crypto, business and trade</td>
+            <td class="small">
+              The Advisor table gives these the 85 g gold Nisab, but the designs check one shared
+              pool against the lower (silver) Nisab.
+            </td>
+            <td class="small">Lower of the two for the whole pool</td>
+          </tr>
+          <tr>
+            <td>Crops with mixed watering</td>
+            <td class="small">Advisor suggests the dominant method, or the average when equal.</td>
+            <td class="small">As suggested, marked pending</td>
+          </tr>
+          <tr>
+            <td>Crypto in general</td>
+            <td class="small">Whether long-term crypto counts at all is still open.</td>
+            <td class="small">Traded yearly; long-term on sale</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>For the Shariah Advisor's document</h3>
+      <ul>
+        <li>
+          <b>Camels:</b> the example “160 camels → 2 hiqqa + 2 bint labun” adds up to 180 camels.
+          For 160 the standard answer is 4 bint labun, which the engine gives.
+        </li>
+        <li>
+          <b>Sheep above 300:</b> “1 additional animal for every 100” is ambiguous. The engine
+          follows the standard reading: 3 up to 399, then 1 per 100 from 400.
+        </li>
+      </ul>
+
+      <h3>Before going live</h3>
+      <ul>
+        <li>
+          <b>stecs-backend <code>authenticate-user</code>.</b> The route exists only on the unmerged
+          <code>peers-update</code> branch. Before Ghina can go live it must be merged, return the
+          customer id as <code>data.id</code>, and accept server calls: today it sits behind
+          <code>type.customer</code>, which refuses requests without the mobile app's User-Agent.
+        </li>
+        <li>
+          <b>Price and FX feed.</b> Nisab and conversions need a daily gold, silver and FX source,
+          with a fallback when it is unavailable (PRD Feature 5.1).
+        </li>
+      </ul>
+
+      <h3>Recommended next work</h3>
+      <ol>
+        <li>
+          <b>Payments.</b> Record Zakat paid, including part payments, against a saved calculation,
+          and show what is still owed (Epic 7).
+        </li>
+        <li>
+          <b>Price feed.</b> Fetch gold, silver and FX prices daily into <code>market_prices</code>,
+          and decide how old prices may be before a calculation is refused (Feature 5.1).
+        </li>
+        <li>
+          <b>Wealth categories.</b> Map the PRD's Wealth categories (Vehicle, Land, Bank account…)
+          to the Zakat categories, so the Wealth screens and the Zakat flow share one set of
+          records.
+        </li>
+        <li>
+          <b>Wasiyyah.</b> Personal details, family, obligations, bequests with the one-third check,
+          executor, and versioned document generation (Epics 8–12). The design's one-third example
+          (estate ₦95,998,820, bequests ₦3,004,393 over the limit) can be its first test.
+        </li>
+      </ol>
+
+      <div class="note warn">
+        <p>
+          <b>Dependency note.</b> <code>npm audit</code> reports moderate advisories in
+          <code>drizzle-kit</code>'s bundled esbuild. They concern esbuild's development server,
+          which drizzle-kit does not run, and drizzle-kit is a development tool that is not shipped.
+          Production dependencies report no vulnerabilities.
+        </p>
+      </div>
+      <div class="note warn">
+        <p>
+          <b>npm note.</b> The project's <code>.npmrc</code> sets
+          <code>legacy-peer-deps=true</code> to work around a crash in npm 10.9.2 when resolving
+          Vitest 5. It can be removed after upgrading npm.
+        </p>
+      </div>
+    </section>
+  </body>
+</html>
